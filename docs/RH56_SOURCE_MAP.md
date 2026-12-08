@@ -17,6 +17,9 @@ scripts/run_quest_jaka_rh56_teleop.sh
 | Quest骨架与CTRL协议 | `hts_protocol.py`、`controller_protocol.py` | [motion_input](../src/motion_input/) |
 | 手部重定向与拇指耦合 | `hand_retarget.py` | [quest_jaka_sim](../src/quest_jaka_sim/) |
 | 参考映射、连续IK | `smooth_session.py`、`precision_mapping.py` | [quest_jaka_sim](../src/quest_jaka_sim/) |
+| One Euro位置与四元数滤波 | `se3.py` | [quest_jaka_sim](../src/quest_jaka_sim/) |
+| 离合、参考重建与恢复状态 | `clutch.py`、`smooth_session.py` | [quest_jaka_sim](../src/quest_jaka_sim/) |
+| 连续IK、关节约束 | `palm_target_ik.py` | [jaka_driver_adapter](../src/jaka_driver_adapter/) |
 | 已接受目标、适配与传输 | `accepted_target.py`、`jaka/quest_adapter.py`、`wire.py` | [teleoperation](../src/teleoperation/) |
 | 原生关节执行 | `main.cpp`、`joint_servo_resampler.hpp` | [jaka_servo_worker](../native/jaka_servo_worker/) |
 | RH56通道与协议 | `hand_schema.py`、`serial_backend.py` | [rh56_driver](../src/rh56_driver/) |
@@ -29,6 +32,8 @@ scripts/run_quest_jaka_rh56_teleop.sh
 | 检查点观测／动作契约 | `act_contract.py` | [embodiment_core](../src/embodiment_core/) |
 | 动作片段绝对时间融合 | `act_temporal_executor.py` | [embodiment_core](../src/embodiment_core/) |
 | 模型推理与真机执行 | `act_shadow_model_worker.py`、`act_physical_rollout.py` | [tools](../tools/) |
+| π0.5数据与视觉／动作转换 | `openpi_adapter.py`、`openpi_config.py` | [training/pi05](../training/pi05/) |
+| LoRA训练、检查点与恢复管理 | `scripts/openpi_runner.py`、`scripts/train_weekend.sh` | [training/pi05](../training/pi05/) |
 
 ## 测试入口
 

@@ -24,6 +24,21 @@ RH56后六维固定顺序为 `index, middle, ring, pinky, thumb_close, thumb_lat
 
 [任务配置](../configs/training/shared/physical_bottle.yaml)固定37条训练／15条验证轨迹及源episode分配，预期训练23,802行、验证9,309行。统计量仅由训练划分计算。数据源和生成目录由该配置管理，实际导出通过validator核对。
 
+该版本合计 **52条逻辑轨迹、33,111个同步样本**。样本对应30 Hz采样槽位，包含两台相机的图像引用及臂手状态／动作。逻辑轨迹保留源episode、裁剪区间、源帧编号和来源时间，长录制中的多次完整任务可以分别导出。
+
+## 质量检查与LeRobot导出
+
+| 检查 | 对应内容 |
+| --- | --- |
+| 结构与数值 | 12维状态／动作、有限值、必要字段和图像路径 |
+| 因果与新鲜度 | 来源时间不晚于采样时刻，保留相机与控制反馈年龄 |
+| 任务边界 | 完整接近至松手；剔除人工复位和任务外区间 |
+| 训练窗口 | 不跨逻辑任务，尾部padding附mask |
+| 划分与归一化 | 按轨迹划分，统计仅来自训练集 |
+| 加载接口 | 图像键与尺寸、状态／动作顺序、预测跨度和有效样本数 |
+
+`physical_bottle_materialization.py`写出主数据与任务manifest；`tools/lerobot_physical_bottle.py`生成ACT训练视图并验证加载器。OpenPI的派生视图由 `training/pi05/openpi_adapter.py`生成，保留相同任务与训练验证划分，并转换为固定版本OpenPI所用的LeRobot元数据格式。
+
 配置中的通用数据窗口为16步；[LeRobot ACT配置](../configs/training/act/lerobot.json)的策略预测跨度为60步，训练加载器据此构造窗口。这两个参数属于不同层级。
 
 命令与训练说明见[复现](RH56_REPRODUCTION.md)和[ACT](../training/act/README.md)。
