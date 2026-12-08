@@ -1,0 +1,132 @@
+<p align="center"><img src="media/readme/banner.png" width="100%" alt="JAKA–RH56 Dexterous Robot Learning"></p>
+
+<h1 align="center">JAKA–RH56 Dexterous Robot Learning</h1>
+<p align="center">Quest 手部遥操作 · 臂手协同 · 双视角示范采集 · ACT 灵巧抓取</p>
+<p align="center"><a href="#演示">演示</a> · <a href="#系统架构">系统架构</a> · <a href="#快速开始">快速开始</a> · <a href="#数据与训练">数据与训练</a> · <a href="docs/README.md">文档</a></p>
+
+面向 JAKA Mini 2 机械臂与 Inspire RH56DFX 五指灵巧手的模仿学习系统。将 Quest 手部骨架映射为六个主动执行通道，与机械臂位姿遥操作协同采集示范；以工作台／腕部双 RGB 图像和 12维本体状态训练 ACT 策略，预测机械臂与手指的联合动作序列，完成瓶体抓取、搬运与平台放置。
+
+## 演示
+
+### ACT 自主抓取与放置
+
+**接近 → 多指包络 → 提起搬运 → 平台放置 → 松手撤离**。以下为 ACT 模型自主执行的三次完整任务片段，均以 **4倍速** 展示。
+
+<table>
+  <tr>
+    <td width="33%" align="center"><a href="media/demos/bottle-transfer-a-4x.mp4"><img src="media/demos/bottle-transfer-a-4x.gif" width="100%" alt="ACT自主接近与包络抓取，4倍速"></a></td>
+    <td width="33%" align="center"><a href="media/demos/bottle-transfer-b-4x.mp4"><img src="media/demos/bottle-transfer-b-4x.gif" width="100%" alt="ACT自主提起与平台放置，4倍速"></a></td>
+    <td width="33%" align="center"><a href="media/demos/bottle-transfer-c-4x.mp4"><img src="media/demos/bottle-transfer-c-4x.gif" width="100%" alt="ACT自主抓取搬运与松手，4倍速"></a></td>
+  </tr>
+  <tr><td align="center">包络抓取</td><td align="center">平台放置</td><td align="center">臂手协同</td></tr>
+</table>
+
+[打开自动播放演示页](https://waker-lin.github.io/jaka-rh56-imitation-learning/) · [片段与原视频时间映射](media/demos/clips.json)
+
+## 系统架构
+
+![遥操作、数据与策略学习链路](media/readme/system-architecture.png)
+
+- **手部重定向**：Quest 21点手骨架经掌局部坐标系与尺度归一化，转换为四指屈曲、拇指屈曲和侧摆六通道目标；结合捏合意图、标定曲线和上一帧解维持连续输出。
+- **臂手协同控制**：手臂通过参考位姿、连续逆运动学与可行性检查生成 `AcceptedArmTarget`；手指通过独立 USB／RS485 工作线程下发，并记录位置、电流、力和状态反馈。
+- **示范与学习**：双相机记录、实测状态与已接受动作按主机单调时钟对齐，经人工任务分段和质量校验导出训练视图；ACT 联合预测六轴手臂与六通道手部动作。
+
+[架构与数据流](docs/RH56_ARCHITECTURE.md) · [完整源码导航](docs/RH56_SOURCE_MAP.md)
+
+### 硬件与接入
+
+<table>
+  <tr>
+    <th width="33%"><a href="docs/RH56_ENGINEERING.md#rh56-hand">RH56 五指灵巧手</a></th>
+    <th width="33%"><a href="docs/RH56_ENGINEERING.md#quest-input">Quest 手部输入</a></th>
+    <th width="33%"><a href="docs/RH56_ENGINEERING.md#jaka-control">JAKA 六轴机械臂</a></th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/RH56_ENGINEERING.md#rh56-hand"><img src="media/hardware/rh56dfx.jpg" height="180" alt="Inspire RH56DFX"></a></td>
+    <td align="center"><a href="docs/RH56_ENGINEERING.md#quest-input"><img src="media/hardware/meta-quest-3.webp" height="180" alt="Meta Quest 3"></a></td>
+    <td align="center"><a href="docs/RH56_ENGINEERING.md#jaka-control"><img src="media/hardware/jaka-mini-2.png" height="180" alt="JAKA Mini 2"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://en.inspire-robots.com/product/rh56dfx/"><b>Inspire RH56DFX ↗</b></a><br>六主动通道 · RS485 · 位置与力反馈</td>
+    <td align="center"><a href="https://www.meta.com/quest/quest-3/buy-now/"><b>Meta Quest 3 ↗</b></a><br>21点手骨架 · 控制器离合 · 位姿输入</td>
+    <td align="center"><a href="https://www.jaka.com/en_eu/productDetails/JAKA_Mini_2/"><b>JAKA Mini 2 ↗</b></a><br>连续逆解 · 关节目标 · 原生 ServoJ</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="src/rh56_driver/"><b>灵巧手控制程序 →</b></a><br>通道语义 · 调度 · 接触停止</td>
+    <td align="center"><a href="src/motion_input/"><b>Quest 输入程序 →</b></a><br>骨架解析 · 输入时间戳 · 离合</td>
+    <td align="center"><a href="native/jaka_servo_worker/"><b>机械臂控制程序 →</b></a><br>关节重采样 · 反馈与时序</td>
+  </tr>
+</table>
+
+## 快速开始
+
+```bash
+git clone --recurse-submodules https://github.com/waker-lin/jaka-rh56-imitation-learning.git
+cd jaka-rh56-imitation-learning
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/embodied-lab doctor
+.venv/bin/embodied-lab sim smoke
+```
+
+运行与命令行工具面向 Linux；离线仿真可先验证模型与关节链。JAKA SDK、设备配置与臂手联动入口见[安装与运行](docs/RH56_REPRODUCTION.md)。
+
+## 数据与训练
+
+任务为 **Pick up the bottle and place it on the cardboard box.** 训练配置将完整任务拆为可追溯的逻辑轨迹，保留接近、抓取、搬运、放置和松手阶段；训练／验证按轨迹分离，归一化统计仅来自训练集。
+
+| 项目 | RH56 ACT 配置 |
+| --- | --- |
+| 视觉观测 | 工作台＋腕部双 RGB |
+| 本体状态 | 12维：手臂六轴实测关节＋灵巧手六通道实测位置 |
+| 动作标签 | 12维：手臂已接受关节目标＋灵巧手六通道绝对目标 |
+| 数据采样 | 30 Hz |
+| 固定任务划分 | 37条训练／15条验证轨迹 |
+| 图像编码器 | ImageNet 预训练 ResNet18 |
+| 策略 | ACT，CVAE 潜变量32，动作片段60步 |
+| 优化配置 | AdamW，batch16，学习率 `1e-5`，100,000更新步 |
+
+```bash
+# 审核、导出并验证 RH56 训练视图
+PYTHONPATH=src .venv/bin/python -m episode_dataset.cli audit-physical-bottle   --config configs/training/shared/physical_bottle.yaml
+PYTHONPATH=src .venv/bin/python -m episode_dataset.cli materialize-physical-bottle   --config configs/training/shared/physical_bottle.yaml
+PYTHONPATH=src .venv/bin/python -m episode_dataset.cli validate-physical-bottle   data/training/physical_bottle_v4_nominal52
+
+# 在已配置的 GPU 训练容器环境中启动 ACT
+scripts/check_training_dependencies.sh --require-image
+scripts/train_physical_bottle_lerobot.sh strong-act
+```
+
+[数据语义与对齐](docs/RH56_DATASET.md) · [ACT训练与评估](training/act/README.md) · [训练配置](configs/training/act/lerobot.json)
+
+### 模型部署
+
+检查点契约统一图像键、图像尺寸和状态／动作维度。推理进程输出完整动作片段，执行器以绝对控制tick对齐重叠预测，再交给机械臂和灵巧手适配器；每次下发保留对应查询、预测步、融合权重与观测年龄。
+
+[模型与时间融合源码](src/embodiment_core/) · [真机执行入口](tools/act_physical_rollout.py) · [部署说明](training/act/README.md#部署接口)
+
+## 仓库结构
+
+```text
+src/              Quest输入、手部重定向、RH56驱动、遥操作与数据集
+native/           JAKA原生工作线程与关节重采样
+tools/            仿真、臂手联动、采集与训练视图入口
+scripts/          运行与训练启动脚本
+configs/          输入、手部标定、控制、相机与ACT配置
+training/act/     ACT训练接口和评估说明
+assets/           JAKA＋RH56 MuJoCo模型、碰撞网格与拇指标定表
+docs/             架构、工程接入、数据语义与复现
+media/            ACT实机视频、四倍速预览与硬件图片
+```
+
+## 关键工程实现
+
+| 问题 | 实现 | 源码入口 |
+| --- | --- | --- |
+| 人手与欠驱动机械手结构不同 | 掌局部系、尺度归一化、指屈曲特征与捏合意图，统一六通道输出 | [手部重定向](src/quest_jaka_sim/) |
+| 拇指关节耦合与寄存器方向不同 | 标定表确定相对行程和关节耦合，显式转换协议顺序与开合方向 | [通道与标定](src/rh56_driver/) |
+| 串口读写竞争影响手指响应 | 命令优先工作线程、精确重复抑制、分频反馈和有界异步记录 | [RH56调度](src/rh56_driver/) |
+| 接触物体后继续闭合 | 新鲜力反馈限定闭合预算，结合位置停滞与连续样本锁定接触 | [接触停止](src/rh56_driver/) |
+| 仿真与真机重复求解造成动作不一致 | 共享不可变已接受关节目标，原生线程消费目标并重采样 | [臂手运行时](src/teleoperation/) |
+
+工程细节与代码对应关系见[源码导航](docs/RH56_SOURCE_MAP.md)。
